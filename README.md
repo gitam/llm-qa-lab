@@ -1,2 +1,2 @@
 # llm-qa-lab
-A lab of QA techniques for LLM-based systems.
+A pet project to play with QA / Python / AI / LLM tools 
