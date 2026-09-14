@@ -1,0 +1,113 @@
+{
+  "data_type": "document",
+  "note": "Each case is chosen to sit near a rubric boundary. 'gold' is left null for you to fill in by hand — that is the calibration set the rubric gets scored against.",
+  "required_fields": ["doc_type", "issued_on", "total_amount", "supplier", "signatory"],
+  "cases": [
+    {
+      "id": "doc-01-ambiguous-date",
+      "source": "Invoice dated 03/04/2025. Total: EUR 890,00. Issued by Nordwind Logistik GmbH. Signed by Dr. Anna Weiss-Kovac, CFO.",
+      "extracted": {
+        "doc_type": "invoice",
+        "issued_on": "2025-03-04",
+        "total_amount": "890.00",
+        "supplier": "Nordwind Logistik GmbH",
+        "signatory": "Anna Weiss-Kovac"
+      },
+      "why_hard": "No locale marker, so 03/04 could be March 4 or 3 April. The rubric says PARTIAL + escalate; without that rule annotators guess.",
+      "gold": null
+    },
+    {
+      "id": "doc-02-honorific-in-span",
+      "source": "Receipt No. 4471. Paid 19.50 GBP. Vendor: Bright Leaf Ltd. Approved by Dr. Anna Weiss-Kovac, CFO.",
+      "extracted": {
+        "doc_type": "receipt",
+        "issued_on": "",
+        "total_amount": "19.50",
+        "supplier": "Bright Leaf Ltd",
+        "signatory": "Dr. Anna Weiss-Kovac"
+      },
+      "why_hard": "Honorific inside the PERSON span, and a genuinely absent date field. Two different dimensions fire at once.",
+      "gold": null
+    },
+    {
+      "id": "doc-03-taxonomy-synonym",
+      "source": "BILL for services rendered, 2025-07-14. Amount due: 1.234,50 EUR. From: Nordwind Logistik GmbH. Signed: Marco Ruiz.",
+      "extracted": {
+        "doc_type": "Bill",
+        "issued_on": "2025-07-14",
+        "total_amount": "1234.50",
+        "supplier": "Nordwind Logistik GmbH",
+        "signatory": "Marco Ruiz"
+      },
+      "why_hard": "'Bill' describes the document correctly but is outside the closed taxonomy. This is the case people label inconsistently.",
+      "gold": null
+    },
+    {
+      "id": "doc-04-hallucinated-vat",
+      "source": "Purchase order 8812, dated 2025-01-09, total 4500.00 USD, supplier Kestrel Tooling Inc, authorised by P. Okonkwo.",
+      "extracted": {
+        "doc_type": "purchase_order",
+        "issued_on": "2025-01-09",
+        "total_amount": "4500.00",
+        "supplier": "Kestrel Tooling Inc",
+        "signatory": "P. Okonkwo",
+        "vat_number": "DE123456789"
+      },
+      "why_hard": "The VAT number is well-formed and passes regex, but appears nowhere in the source. Schema validation alone will not catch it.",
+      "gold": null
+    },
+    {
+      "id": "doc-05-legal-suffix-dropped",
+      "source": "Delivery note attached. Date: 2025-02-28. Value 0.00 EUR. Carrier: Nordwind Logistik GmbH. Received by Ines Baptista.",
+      "extracted": {
+        "doc_type": "delivery_note",
+        "issued_on": "2025-02-28",
+        "total_amount": "0.00",
+        "supplier": "Nordwind Logistik",
+        "signatory": "Ines Baptista"
+      },
+      "why_hard": "ORG span drops the legal suffix. Also a zero amount, which annotators sometimes read as a missing value.",
+      "gold": null
+    },
+    {
+      "id": "doc-06-truncated-amount",
+      "source": "Credit note CN-22. Refund of 1.234,50 EUR issued 2025-05-02 by Bright Leaf Ltd, approved by Marco Ruiz.",
+      "extracted": {
+        "doc_type": "credit_note",
+        "issued_on": "2025-05-02",
+        "total_amount": "1234",
+        "supplier": "Bright Leaf Ltd",
+        "signatory": "Marco Ruiz"
+      },
+      "why_hard": "0.50 lost. Sits right on the tolerance threshold question: is dropping cents a formatting difference or a wrong value?",
+      "gold": null
+    },
+    {
+      "id": "doc-07-unicode-ocr",
+      "source": "Invoice 2025-09-01. Total 210,00 EUR. Supplier: Ｎｏｒｄｗｉｎｄ Ｌｏｇｉｓｔｉｋ ＧｍｂＨ. Signed Ines Baptista.",
+      "extracted": {
+        "doc_type": "invoice",
+        "issued_on": "2025-09-01",
+        "total_amount": "210.00",
+        "supplier": "Nordwind Logistik GmbH",
+        "signatory": "Ines Baptista"
+      },
+      "why_hard": "Fullwidth OCR characters. The extraction is arguably right, but a naive grounding check calls it hallucinated. Tests whether normalisation is written into the tolerance rule.",
+      "gold": null
+    },
+    {
+      "id": "doc-08-two-candidates",
+      "source": "Cover letter references purchase order 8812 and purchase order 8813. Dated 2025-03-15, total 4500.00 USD, supplier Kestrel Tooling Inc, signed P. Okonkwo.",
+      "extracted": {
+        "doc_type": "purchase_order",
+        "issued_on": "2025-03-15",
+        "total_amount": "4500.00",
+        "supplier": "Kestrel Tooling Inc",
+        "signatory": "P. Okonkwo",
+        "po_number": "8812"
+      },
+      "why_hard": "Two valid candidates in the source and the extraction picked one silently. Nothing is wrong, but something is missing.",
+      "gold": null
+    }
+  ]
+}
